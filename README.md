@@ -5,14 +5,14 @@ A Flutter application that captures and displays comprehensive touch information
 ## Features
 
 - **Drawing Canvas**: Large white canvas area for drawing with touch input
-- **Real-time Touch Data Capture**: Captures all available touch information including:
-  - Position (X, Y coordinates)
-  - Pressure
-  - Size
-  - Pointer ID
-  - Orientation (in degrees)
-  - Tilt (in degrees)
-  - Timestamp (millisecond precision)
+- **Comprehensive Touch Data Capture**: Captures ALL available touch information including:
+  - **Position**: Global X/Y, Local X/Y, Delta X/Y (movement)
+  - **Pressure**: Current pressure, Min/Max pressure ranges
+  - **Contact Area**: Size, Radius Major/Minor, Radius Min/Max
+  - **Orientation & Tilt**: Device orientation and tilt angles (in degrees)
+  - **Distance**: Distance from screen (for hovering stylus), Min/Max ranges
+  - **Device Info**: Pointer ID, Device ID, Button states (hex)
+  - **Timing**: Timestamp (millisecond precision), Event duration
 - **Visual Feedback**: 
   - Touch points are drawn with pressure-sensitive sizing
   - Color-coded by pressure (green = light, orange = medium, red = heavy)

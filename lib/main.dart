@@ -31,21 +31,49 @@ class MyApp extends StatelessWidget {
 // Data class to store touch point information
 class TouchPoint {
   final Offset position;
+  final Offset localPosition;
+  final Offset delta;
   final double pressure;
+  final double pressureMin;
+  final double pressureMax;
   final double size;
+  final double radiusMajor;
+  final double radiusMinor;
+  final double radiusMin;
+  final double radiusMax;
   final int pointerId;
+  final int device;
+  final int buttons;
   final DateTime timestamp;
+  final Duration eventTimestamp;
   final double orientation;
   final double tilt;
+  final double distance;
+  final double distanceMin;
+  final double distanceMax;
 
   TouchPoint({
     required this.position,
+    required this.localPosition,
+    required this.delta,
     required this.pressure,
+    required this.pressureMin,
+    required this.pressureMax,
     required this.size,
+    required this.radiusMajor,
+    required this.radiusMinor,
+    required this.radiusMin,
+    required this.radiusMax,
     required this.pointerId,
+    required this.device,
+    required this.buttons,
     required this.timestamp,
+    required this.eventTimestamp,
     this.orientation = 0.0,
     this.tilt = 0.0,
+    this.distance = 0.0,
+    this.distanceMin = 0.0,
+    this.distanceMax = 0.0,
   });
 }
 
@@ -64,13 +92,27 @@ class _TouchDetectionScreenState extends State<TouchDetectionScreen> {
   void _handleTouchStart(PointerDownEvent event) {
     setState(() {
       _currentTouch = TouchPoint(
-        position: event.localPosition,
+        position: event.position,
+        localPosition: event.localPosition,
+        delta: event.delta,
         pressure: event.pressure,
+        pressureMin: event.pressureMin,
+        pressureMax: event.pressureMax,
         size: event.size,
+        radiusMajor: event.radiusMajor,
+        radiusMinor: event.radiusMinor,
+        radiusMin: event.radiusMin,
+        radiusMax: event.radiusMax,
         pointerId: event.pointer,
+        device: event.device,
+        buttons: event.buttons,
         timestamp: DateTime.now(),
+        eventTimestamp: event.timeStamp,
         orientation: event.orientation,
         tilt: event.tilt,
+        distance: event.distance,
+        distanceMin: event.distanceMin,
+        distanceMax: event.distanceMax,
       );
       _touchPoints.add(_currentTouch!);
       _totalTouches++;
@@ -80,22 +122,35 @@ class _TouchDetectionScreenState extends State<TouchDetectionScreen> {
   void _handleTouchUpdate(PointerMoveEvent event) {
     setState(() {
       _currentTouch = TouchPoint(
-        position: event.localPosition,
+        position: event.position,
+        localPosition: event.localPosition,
+        delta: event.delta,
         pressure: event.pressure,
+        pressureMin: event.pressureMin,
+        pressureMax: event.pressureMax,
         size: event.size,
+        radiusMajor: event.radiusMajor,
+        radiusMinor: event.radiusMinor,
+        radiusMin: event.radiusMin,
+        radiusMax: event.radiusMax,
         pointerId: event.pointer,
+        device: event.device,
+        buttons: event.buttons,
         timestamp: DateTime.now(),
+        eventTimestamp: event.timeStamp,
         orientation: event.orientation,
         tilt: event.tilt,
+        distance: event.distance,
+        distanceMin: event.distanceMin,
+        distanceMax: event.distanceMax,
       );
       _touchPoints.add(_currentTouch!);
     });
   }
 
   void _handleTouchEnd(PointerUpEvent event) {
-    setState(() {
-      _currentTouch = null;
-    });
+    // Don't clear _currentTouch - preserve the last touch data
+    // It will be updated when a new touch starts
   }
 
   void _clearCanvas() {
@@ -184,26 +239,73 @@ class _TouchDetectionScreenState extends State<TouchDetectionScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
+                            _buildSectionTitle('Position'),
                             _buildDetailRow(
-                              'Position X',
+                              'Global X',
                               _currentTouch!.position.dx.toStringAsFixed(2),
                             ),
                             _buildDetailRow(
-                              'Position Y',
+                              'Global Y',
                               _currentTouch!.position.dy.toStringAsFixed(2),
                             ),
+                            _buildDetailRow(
+                              'Local X',
+                              _currentTouch!.localPosition.dx.toStringAsFixed(
+                                2,
+                              ),
+                            ),
+                            _buildDetailRow(
+                              'Local Y',
+                              _currentTouch!.localPosition.dy.toStringAsFixed(
+                                2,
+                              ),
+                            ),
+                            _buildDetailRow(
+                              'Delta X',
+                              _currentTouch!.delta.dx.toStringAsFixed(2),
+                            ),
+                            _buildDetailRow(
+                              'Delta Y',
+                              _currentTouch!.delta.dy.toStringAsFixed(2),
+                            ),
+                            const SizedBox(height: 8),
+                            _buildSectionTitle('Pressure'),
                             _buildDetailRow(
                               'Pressure',
                               _currentTouch!.pressure.toStringAsFixed(3),
                             ),
                             _buildDetailRow(
+                              'Pressure Min',
+                              _currentTouch!.pressureMin.toStringAsFixed(3),
+                            ),
+                            _buildDetailRow(
+                              'Pressure Max',
+                              _currentTouch!.pressureMax.toStringAsFixed(3),
+                            ),
+                            const SizedBox(height: 8),
+                            _buildSectionTitle('Contact Area'),
+                            _buildDetailRow(
                               'Size',
                               _currentTouch!.size.toStringAsFixed(2),
                             ),
                             _buildDetailRow(
-                              'Pointer ID',
-                              _currentTouch!.pointerId.toString(),
+                              'Radius Major',
+                              _currentTouch!.radiusMajor.toStringAsFixed(2),
                             ),
+                            _buildDetailRow(
+                              'Radius Minor',
+                              _currentTouch!.radiusMinor.toStringAsFixed(2),
+                            ),
+                            _buildDetailRow(
+                              'Radius Min',
+                              _currentTouch!.radiusMin.toStringAsFixed(2),
+                            ),
+                            _buildDetailRow(
+                              'Radius Max',
+                              _currentTouch!.radiusMax.toStringAsFixed(2),
+                            ),
+                            const SizedBox(height: 8),
+                            _buildSectionTitle('Orientation & Tilt'),
                             _buildDetailRow(
                               'Orientation',
                               '${(_currentTouch!.orientation * 180 / 3.14159).toStringAsFixed(1)}°',
@@ -212,9 +314,43 @@ class _TouchDetectionScreenState extends State<TouchDetectionScreen> {
                               'Tilt',
                               '${(_currentTouch!.tilt * 180 / 3.14159).toStringAsFixed(1)}°',
                             ),
+                            const SizedBox(height: 8),
+                            _buildSectionTitle('Distance'),
+                            _buildDetailRow(
+                              'Distance',
+                              _currentTouch!.distance.toStringAsFixed(2),
+                            ),
+                            _buildDetailRow(
+                              'Distance Min',
+                              _currentTouch!.distanceMin.toStringAsFixed(2),
+                            ),
+                            _buildDetailRow(
+                              'Distance Max',
+                              _currentTouch!.distanceMax.toStringAsFixed(2),
+                            ),
+                            const SizedBox(height: 8),
+                            _buildSectionTitle('Device Info'),
+                            _buildDetailRow(
+                              'Pointer ID',
+                              _currentTouch!.pointerId.toString(),
+                            ),
+                            _buildDetailRow(
+                              'Device ID',
+                              _currentTouch!.device.toString(),
+                            ),
+                            _buildDetailRow(
+                              'Buttons',
+                              '0x${_currentTouch!.buttons.toRadixString(16).toUpperCase()}',
+                            ),
+                            const SizedBox(height: 8),
+                            _buildSectionTitle('Timing'),
                             _buildDetailRow(
                               'Timestamp',
                               '${_currentTouch!.timestamp.hour}:${_currentTouch!.timestamp.minute}:${_currentTouch!.timestamp.second}.${_currentTouch!.timestamp.millisecond}',
+                            ),
+                            _buildDetailRow(
+                              'Event Duration',
+                              '${_currentTouch!.eventTimestamp.inMilliseconds}ms',
                             ),
                           ] else ...[
                             const Center(
@@ -287,21 +423,36 @@ class _TouchDetectionScreenState extends State<TouchDetectionScreen> {
     );
   }
 
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.blueAccent,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+
   Widget _buildDetailRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
           Text(
             value,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -333,7 +484,11 @@ class TouchPainter extends CustomPainter {
             ..strokeWidth = (point.pressure * 5).clamp(1.0, 10.0)
             ..strokeCap = StrokeCap.round;
 
-          canvas.drawLine(previousPoint.position, point.position, paint);
+          canvas.drawLine(
+            previousPoint.localPosition,
+            point.localPosition,
+            paint,
+          );
         }
       }
 
@@ -343,7 +498,7 @@ class TouchPainter extends CustomPainter {
         ..style = PaintingStyle.fill;
 
       canvas.drawCircle(
-        point.position,
+        point.localPosition,
         (point.pressure * 8).clamp(2.0, 12.0),
         pointPaint,
       );
